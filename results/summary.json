@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-16T15:58:18+00:00",
+  "title": "ENSO-adjusted global surface warming audit",
+  "window": {
+    "start_year": 1980,
+    "end_year": 2025,
+    "n_months": 552
+  },
+  "parameters": {
+    "lag_scan_max": 12,
+    "lag_selection": "maximum positive Pearson correlation on the full reference window",
+    "selected_lag_months": 3,
+    "main_hac_bandwidth_months": 12,
+    "onset_convention": "temperature at t paired with ONI centered at t - lag"
+  },
+  "input_integrity": {
+    "n_files": 2,
+    "n_unique_months": 552,
+    "temperature_range_c": [
+      -0.04,
+      1.48
+    ],
+    "oni_range_c": [
+      -1.85,
+      2.59
+    ]
+  },
+  "main_model": {
+    "start_year": 1980,
+    "end_year": 2025,
+    "n": 552,
+    "lag_months": 3,
+    "hac_bandwidth": 12,
+    "baseline_slope_c_per_decade": 0.20820125,
+    "baseline_slope_ci_low": 0.18039613,
+    "baseline_slope_ci_high": 0.23600638,
+    "adjusted_slope_c_per_decade": 0.2101098,
+    "adjusted_slope_ci_low": 0.18713346,
+    "adjusted_slope_ci_high": 0.23308614,
+    "enso_coefficient_c_per_c": 0.08835716,
+    "enso_ci_low": 0.0655861,
+    "enso_ci_high": 0.11112821,
+    "lag_correlation": 0.19812436,
+    "r2_baseline": 0.77893038,
+    "r2_enso": 0.83150197,
+    "delta_r2": 0.05257158,
+    "adjusted_r2_baseline": 0.77400861,
+    "adjusted_r2_enso": 0.82743045,
+    "rmse_baseline": 0.14831649,
+    "rmse_enso": 0.12948585,
+    "aic_baseline": -2080.88115355,
+    "aic_enso": -2228.77873113,
+    "delta_aic": -147.89757757,
+    "durbin_watson_enso": 0.8630258,
+    "time_center": 2002.95833333
+  },
+  "validation": {
+    "blocked_cross_validation": {
+      "method": "10 contiguous time blocks; pooled held-out residuals",
+      "folds": 10,
+      "n_predictions": 552,
+      "baseline_rmse": 0.15971989090524027,
+      "enso_rmse": 0.14208548920165598,
+      "baseline_mae": 0.12382613107225388,
+      "enso_mae": 0.10992659459206923
+    },
+    "temporal_holdout": {
+      "train": "1980-2010",
+      "test": "2011-2025",
+      "n_train": 372,
+      "n_test": 180,
+      "baseline": {
+        "rmse": 0.527268067152216,
+        "mae": 0.49715770609319004,
+        "bias": 0.49715770609319004
+      },
+      "enso": {
+        "rmse": 0.5167760592726379,
+        "mae": 0.49532575320970046,
+        "bias": 0.49532575320970046
+      }
+    }
+  },
+  "sensitivity": {
+    "rows": 14,
+    "all_adjusted_slopes_positive": true,
+    "adjusted_slope_range_c_per_decade": [
+      0.13463487,
+      0.24806201
+    ]
+  }
+}

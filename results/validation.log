@@ -1,0 +1,16 @@
+ENSO-adjusted global warming audit — validation record
+generated_at_utc: 2026-12-16T15:58:18+00:00
+window: 1980-2025; n=552
+selected_lag_months: 3
+
+[PASS] Complete monthly analysis grid: 552 unique complete months in 1980-2025
+[PASS] Positive finite HAC covariance: n=552, parameters=14, bandwidth=12
+[PASS] Positive lagged ENSO association: gamma=0.0884 °C/°C, 95% CI [0.0656, 0.1111]
+[PASS] Positive adjusted warming trend: slope=0.2101 °C/decade, 95% CI [0.1871, 0.2331]
+[PASS] Explained variance gain at least 0.02: R² 0.7789 → 0.8315; delta=0.0526
+[PASS] Blocked cross-validation RMSE improves: 0.15972 → 0.14209 °C
+[PASS] Temporal holdout RMSE improves: 0.52727 → 0.51678 °C
+[PASS] Adjusted slope positive in every sensitivity model: range 0.1346–0.2481 °C/decade
+[PASS] Finite output values: strict JSON serialization accepted every numeric field
+
+OVERALL: PASS (9/9 gates)

@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this workflow or its generated evidence pack, cite the repository and the primary methodological paper."
+type: software
+title: "ENSO-adjusted global surface warming audit"
+abstract: "A reproducible AI4S workflow that audits the relationship between lagged ENSO and monthly global surface temperature using NASA GISTEMP and NOAA ONI observations."
+authors:
+  - name: "gs0424"
+repository-code: "https://github.com/gs0424/enso-warming-audit"
+url: "https://gs0424.github.io/enso-warming-audit/"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-17"
+keywords:
+  - AI4S
+  - ENSO
+  - climate
+  - reproducible research
+references:
+  - type: article
+    title: "Global temperature evolution 1979–2010"
+    authors:
+      - family-names: "Foster"
+        given-names: "Grant"
+      - family-names: "Rahmstorf"
+        given-names: "Stefan"
+    year: 2011
+    journal: "Environmental Research Letters"
+    volume: 6
+    issue: 4
+    start: 44022
+    doi: "10.1088/1748-9326/6/4/044022"

@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="用 NASA GISTEMP 与 NOAA ONI 的 552 个月观测数据，量化厄尔尼诺—南方涛动对全球地表温度的影响，以及校正自然变率后仍然存在的升温趋势。"
+    />
+    <meta name="theme-color" content="#f2eee2" />
+    <title>自然波动，还是长期变暖？｜ENSO 与全球地表温度审计</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317353b'/%3E%3Cpath d='M10 39c9-15 17 9 26-3s12 3 18-7' fill='none' stroke='%23f0b94d' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='44' cy='21' r='6' fill='%23db6244'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header" id="top">
+      <nav class="nav shell" aria-label="页面导航">
+        <a class="brand" href="#top" aria-label="返回顶部">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 44 44" role="img">
+              <rect x="2" y="2" width="40" height="40" rx="11"></rect>
+              <path d="M8 27c6-11 12 7 18-2s6 2 11-5"></path>
+              <circle cx="31" cy="14" r="4"></circle>
+            </svg>
+          </span>
+          <span>
+            <strong>ENSO / WARMING AUDIT</strong>
+            <small>AI4S reproducible workflow</small>
+          </span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">
+          <span class="sr-only">展开导航</span>
+          <span></span><span></span>
+        </button>
+        <div class="nav-links" id="nav-links">
+          <a href="#explore">交互模型</a>
+          <a href="#findings">核心证据</a>
+          <a href="#workflow">工作流</a>
+          <a href="#methods">方法</a>
+          <a class="nav-repo" id="repo-nav-link" href="#workflow">GitHub 源码</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero shell" aria-labelledby="hero-title">
+        <div class="hero-contours" aria-hidden="true">
+          <svg viewBox="0 0 900 650" preserveAspectRatio="xMidYMid slice">
+            <g fill="none" stroke="currentColor" stroke-width="1">
+              <path d="M-80 155C62 51 165 268 327 150s240 78 408-37 184 98 280 18"></path>
+              <path d="M-100 190C54 76 176 303 345 183s229 61 391-52 194 111 299 31"></path>
+              <path d="M-120 229C42 104 190 337 365 219s214 42 370-67 205 124 319 45"></path>
+              <path d="M-130 272C32 134 203 371 386 257s201 22 346-79 217 136 331 58"></path>
+              <path d="M-150 316C20 162 217 406 407 297s188 1 320-91 230 148 346 72"></path>
+              <path d="M-170 360C8 192 232 440 430 338s172-20 292-104 244 160 365 86"></path>
+              <path d="M-180 405C0 222 248 473 453 381s155-42 264-117 259 173 385 102"></path>
+            </g>
+          </svg>
+        </div>
+
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span>AI4S FIELD AUDIT · 1980—2025</p>
+          <h1 id="hero-title">自然波动，<br />能解释多少<span>升温？</span></h1>
+          <p class="hero-lead">
+            把 552 个月的全球地表温度与滞后太平洋海温放在同一张模型里：
+            <strong>厄尔尼诺让逐月温度更容易被解释，却没有推翻长期变暖。</strong>
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#explore">
+              自己调模型
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"></path></svg>
+            </a>
+            <a class="button button-quiet" href="./data/enso_monthly.csv" download>下载处理后的数据</a>
+          </div>
+          <ul class="hero-facts" aria-label="研究概况">
+            <li><strong id="hero-months">552</strong><span>个月完整观测</span></li>
+            <li><strong>NASA × NOAA</strong><span>独立公开数据源</span></li>
+            <li><strong>HAC 12 个月</strong><span>考虑序列相关</span></li>
+          </ul>
+        </div>
+
+        <aside class="hero-card" aria-label="主要研究结果">
+          <div class="hero-card-head">
+            <span>核心读数</span>
+            <span class="live-dot"><i></i>计算完成</span>
+          </div>
+          <div class="hero-number">
+            <span id="hero-slope">+0.210</span>
+            <small>°C / 十年</small>
+          </div>
+          <p>ENSO 校正后的升温趋势</p>
+          <div class="hero-ci">
+            <span>95% HAC 区间</span>
+            <strong id="hero-ci">0.187 — 0.233</strong>
+          </div>
+          <div class="hero-mini-grid">
+            <div>
+              <span>滞后 ENSO 系数</span>
+              <strong id="hero-gamma">+0.088 °C/°C</strong>
+            </div>
+            <div>
+              <span>解释方差 R²</span>
+              <strong id="hero-r2">0.779 → 0.832</strong>
+            </div>
+          </div>
+          <span class="hero-stamp">9 / 9 质量门通过</span>
+        </aside>
+      </section>
+
+      <section class="signal-strip" aria-label="一句话结论">
+        <div class="shell signal-inner">
+          <span class="signal-label">结论</span>
+          <p>
+            ENSO 是逐月温度的重要“节拍器”；把它线性扣除后，长期升温斜率略升至
+            <strong>0.210 °C/十年</strong>，且不确定性区间反而收窄。
+          </p>
+        </div>
+      </section>
+
+      <section class="section shell" id="explore" aria-labelledby="explore-title">
+        <div class="section-heading reveal">
+          <div>
+            <p class="section-index">01 / 交互模型</p>
+            <h2 id="explore-title">如果把 ENSO 的节拍调掉，会发生什么？</h2>
+          </div>
+          <p class="section-intro">
+            切换时间窗和 ENSO 领先月数。图表、系数、置信区间、年度数据表都会从已下载的
+            <code>analysis.json</code> 重新计算并同步更新。
+          </p>
+        </div>
+
+        <div class="explorer reveal">
+          <div class="explorer-controls" aria-label="交互控制">
+            <label class="control-field">
+              <span>分析时段</span>
+              <select id="period-select" aria-label="选择分析时段"></select>
+            </label>
+            <label class="control-field control-range">
+              <span>ENSO 领先月数 <output id="lag-output">3 个月</output></span>
+              <input id="lag-range" type="range" min="0" max="6" step="1" value="3" />
+              <span class="range-ends"><i>同期 0</i><i>领先 6 个月</i></span>
+            </label>
+            <button class="control-reset" id="reset-view" type="button">恢复主模型</button>
+          </div>
+
+          <div class="metric-row" aria-live="polite">
+            <article class="metric-card metric-accent">
+              <span>校正后趋势 <em>°C / 十年</em></span>
+              <strong id="metric-slope">+0.210</strong>
+              <small id="metric-slope-ci">95% CI 0.187 — 0.233</small>
+            </article>
+            <article class="metric-card">
+              <span>ENSO 系数 <em>°C / °C</em></span>
+              <strong id="metric-gamma">+0.088</strong>
+              <small id="metric-gamma-ci">95% CI 0.066 — 0.111</small>
+            </article>
+            <article class="metric-card">
+              <span>R² 增量</span>
+              <strong id="metric-r2">+0.053</strong>
+              <small id="metric-r2-detail">0.779 → 0.832</small>
+            </article>
+            <article class="metric-card">
+              <span>滞后相关 r</span>
+              <strong id="metric-r">0.198</strong>
+              <small id="metric-rmse">RMSE 0.148 → 0.129 °C</small>
+            </article>
+          </div>
+
+          <div class="chart-panel">
+            <div class="chart-head">
+              <div>
+                <h3 id="chart-title">年度温度：观测值与 ENSO 校正值</h3>
+                <p id="chart-subtitle">1980–2025 · 滞后 3 个月的 ONI · 每 1 °C 对应 0.088 °C 调整</p>
+              </div>
+              <div class="chart-legend" aria-label="图例">
+                <span><i class="legend-line observed"></i>观测年均</span>
+                <span><i class="legend-line adjusted"></i>ENSO 校正后</span>
+                <span><i class="legend-bar"></i>ENSO 贡献</span>
+              </div>
+            </div>
+            <div class="main-chart-wrap" id="main-chart-wrap">
+              <div class="chart-loading">正在读取 552 个月的观测记录…</div>
+              <div class="chart-tooltip" id="chart-tooltip" role="status" aria-live="polite"></div>
+            </div>
+            <div class="chart-caption">
+              <span>单位：°C，相对于 GISTEMP 1951–1980 年基准</span>
+              <span>移动指针查看任一年份</span>
+            </div>
+          </div>
+
+          <details class="data-drawer">
+            <summary>展开年度数据表</summary>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">年份</th>
+                    <th scope="col">观测 °C</th>
+                    <th scope="col">ENSO 贡献 °C</th>
+                    <th scope="col">校正后 °C</th>
+                    <th scope="col">滞后 ONI 年均 °C</th>
+                  </tr>
+                </thead>
+                <tbody id="annual-table-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="section section-tinted" id="findings" aria-labelledby="findings-title">
+        <div class="shell">
+          <div class="section-heading reveal">
+            <div>
+              <p class="section-index">02 / 核心证据</p>
+              <h2 id="findings-title">三个数字，回答一个气候问题</h2>
+            </div>
+            <p class="section-intro">
+              模型刻意保持克制：只用季节项、线性时间趋势和一个滞后 ENSO 指数。它不是完整气候归因模型，而是一次透明的观测审计。
+            </p>
+          </div>
+
+          <div class="finding-grid">
+            <article class="finding-card finding-primary reveal">
+              <span class="finding-number">01</span>
+              <p class="finding-kicker">长期信号</p>
+              <h3>升温斜率没有消失，反而更精确</h3>
+              <strong class="finding-stat">0.210 <small>°C / 十年</small></strong>
+              <p>
+                基线模型斜率为 0.208 °C/十年；加入 ENSO 后为 0.210。点估计几乎不变，但标准误缩小，95% 区间由较宽的基线区间收窄为
+                <b>0.187–0.233</b>。
+              </p>
+              <div class="interval-visual" aria-label="置信区间对比">
+                <div>
+                  <span>基线</span>
+                  <i><b style="left: 15%; width: 56%"></b></i>
+                  <em>0.180–0.236</em>
+                </div>
+                <div>
+                  <span>校正后</span>
+                  <i><b style="left: 20%; width: 50%"></b></i>
+                  <em>0.187–0.233</em>
+                </div>
+              </div>
+            </article>
+
+            <article class="finding-card reveal">
+              <span class="finding-number">02</span>
+              <p class="finding-kicker">自然变率足迹</p>
+              <h3>滞后 3 个月的 ONI 每升高 1 °C</h3>
+              <strong class="finding-stat">+0.088 <small>°C / °C</small></strong>
+              <p>
+                在控制季节与长期趋势后，滞后 ONI 与全球温度呈正相关，95% HAC 区间为
+                <b>0.066–0.111</b>。这是关联强度，不是“ENSO 造成全部变暖”的证据。
+              </p>
+              <div class="lag-ribbon" aria-label="0 到 12 个月滞后相关">
+                <span data-lag="0">0</span><span data-lag="1">1</span><span data-lag="2">2</span
+                ><span data-lag="3" class="is-best">3</span><span data-lag="4">4</span
+                ><span data-lag="5">5</span><span data-lag="6">6</span><span data-lag="7">7</span
+                ><span data-lag="8">8</span><span data-lag="9">9</span><span data-lag="10">10</span
+                ><span data-lag="11">11</span><span data-lag="12">12</span>
+              </div>
+              <p class="micro-note">全样本相关系数在 3 个月处达到峰值 r = 0.198。</p>
+            </article>
+
+            <article class="finding-card reveal">
+              <span class="finding-number">03</span>
+              <p class="finding-kicker">模型解释力</p>
+              <h3>ENSO 补上了逐月波动的关键一块</h3>
+              <strong class="finding-stat">+5.3 <small>个百分点 R²</small></strong>
+              <p>
+                R² 从 <b>0.779</b> 上升到 <b>0.832</b>，残差 RMSE 从 0.148 降到 0.129 °C。10 个连续时间块的留出验证也把 RMSE 从
+                0.160 降到 0.142 °C。
+              </p>
+              <div class="r2-compare">
+                <div><span>季节 + 趋势</span><i><b style="width: 77.9%"></b></i><em>0.779</em></div>
+                <div><span>再加 ENSO</span><i><b style="width: 83.2%"></b></i><em>0.832</em></div>
+              </div>
+            </article>
+          </div>
+
+          <aside class="caveat reveal">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3 2.8 19h18.4L12 3Z"></path>
+              <path d="M12 9v5M12 17h.01"></path>
+            </svg>
+            <div>
+              <strong>解读边界：这是“校正后的残差趋势”，不是正式因果归因。</strong>
+              <p>
+                线性 ENSO 调整没有扣除火山、太阳活动、气溶胶等强迫；Durbin–Watson 为 0.86，说明残差仍有明显序列相关。因此我们使用 HAC
+                区间，并把时段、滞后和带宽敏感性全部公开。
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section shell" id="validation" aria-labelledby="validation-title">
+        <div class="section-heading reveal">
+          <div>
+            <p class="section-index">03 / 稳健性</p>
+            <h2 id="validation-title">结论是否只在某一种设定下成立？</h2>
+          </div>
+          <p class="section-intro">
+            先扫描全部领先月数，再换子时段、滞后和 HAC 带宽，并做交叉验证。目标是让“结果稳定”成为可检查的证据，而不是一句形容词。
+          </p>
+        </div>
+
+        <div class="validation-grid">
+          <article class="evidence-panel reveal">
+            <div class="panel-heading">
+              <div>
+                <span>Lead-time scan</span>
+                <h3>ENSO 领先多少个月最相关？</h3>
+              </div>
+              <span class="panel-chip">峰值：3 个月</span>
+            </div>
+            <div id="lag-chart" class="secondary-chart" aria-label="滞后相关系数柱状图"></div>
+            <p class="panel-note">柱高为 Pearson r；0 表示同月，正数表示 ONI 领先温度。</p>
+          </article>
+
+          <article class="evidence-panel reveal">
+            <div class="panel-heading">
+              <div>
+                <span>Sensitivity</span>
+                <h3>不同时间窗里的校正趋势</h3>
+              </div>
+              <span class="panel-chip">区间：0.135–0.248</span>
+            </div>
+            <div id="sensitivity-chart" class="secondary-chart" aria-label="不同时段调整后趋势及置信区间"></div>
+            <p class="panel-note">实心点为校正后斜率，横线为 95% HAC 区间；空心点为未校正基线。</p>
+          </article>
+        </div>
+
+        <div class="validation-cards">
+          <article class="validation-card reveal">
+            <span class="validation-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
+            </span>
+            <div>
+              <span>10 块时间交叉验证</span>
+              <h3>0.160 → 0.142 <small>°C RMSE</small></h3>
+              <p>连续时间块留出后，ENSO 模型的误差降低约 11%。</p>
+            </div>
+          </article>
+          <article class="validation-card reveal">
+            <span class="validation-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V8m6 10V4m6 14v-7m4 7V6"></path></svg>
+            </span>
+            <div>
+              <span>时间外推检验</span>
+              <h3>0.527 → 0.517 <small>°C RMSE</small></h3>
+              <p>1980–2010 训练、2011–2025 测试。改善较小，且线性趋势低估后期加速，不能当作实时预报证据。</p>
+            </div>
+          </article>
+          <article class="validation-card validation-pass reveal">
+            <span class="validation-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z"></path><path d="m8.5 12 2.3 2.3 4.8-5"></path></svg>
+            </span>
+            <div>
+              <span>自动化质量门</span>
+              <h3>9 / 9 <small>全部通过</small></h3>
+              <p>完整网格、HAC 正定、显著正系数、R² 增益、样本外改善与全敏感性检查均记录在运行日志中。</p>
+            </div>
+          </article>
+        </div>
+
+        <details class="data-drawer robustness-drawer reveal">
+          <summary>查看完整稳健性检验表（14 个模型）</summary>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">检验</th>
+                  <th scope="col">时段</th>
+                  <th scope="col">滞后</th>
+                  <th scope="col">带宽</th>
+                  <th scope="col">校正斜率</th>
+                  <th scope="col">95% 区间</th>
+                  <th scope="col">ENSO 系数</th>
+                  <th scope="col">ΔR²</th>
+                </tr>
+              </thead>
+              <tbody id="robustness-table-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="section section-dark" id="workflow" aria-labelledby="workflow-title">
+        <div class="shell">
+          <div class="section-heading section-heading-dark reveal">
+            <div>
+              <p class="section-index">04 / SKILL 工作流</p>
+              <h2 id="workflow-title">先定义方法，再让 AI 按方法执行</h2>
+            </div>
+            <p class="section-intro">
+              仓库中的 <code>skills/enso-warming-audit/SKILL.md</code> 不是项目说明的装饰，而是可执行的分析契约：输入、公式、验收阈值、输出结构都写在其中。
+            </p>
+          </div>
+
+          <div class="workflow-track">
+            <article class="workflow-step reveal">
+              <span class="step-index">01</span>
+              <div class="step-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5V3Z"></path><path d="M15 3v4h4M8 12h8M8 16h6"></path></svg>
+              </div>
+              <h3>建立 SKILL</h3>
+              <p>用 <code>skill-creator</code> 初始化并校验自定义工作流，写清数据口径、季节中心月映射、滞后方向、HAC 设置与失败条件。</p>
+              <a id="skill-link" href="#workflow">阅读 SKILL.md <span>↗</span></a>
+            </article>
+
+            <article class="workflow-step reveal">
+              <span class="step-index">02</span>
+              <div class="step-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v14H5z"></path><path d="m8 9 2 2-2 2M12 14h4"></path></svg>
+              </div>
+              <h3>调用工作流</h3>
+              <p>按 SKILL 指令运行固定脚本：抓取并校验原始快照，解析 552 个月，扫描 0–12 月滞后，拟合模型并输出证据包。</p>
+              <code class="command-chip">python run_pipeline.py</code>
+            </article>
+
+            <article class="workflow-step reveal">
+              <span class="step-index">03</span>
+              <div class="step-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z"></path><path d="M8 10h8M8 14h5"></path></svg>
+              </div>
+              <h3>保留调用证据</h3>
+              <p>原始数据哈希、运行环境、模型参数、9 项门禁、7 个自动测试、CSV/JSON 输出和调用记录全部随仓库保存。</p>
+              <a id="run-log-link" href="#workflow">查看调用记录 <span>↗</span></a>
+            </article>
+
+            <article class="workflow-step reveal">
+              <span class="step-index">04</span>
+              <div class="step-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"></path><path d="M4 20h16"></path></svg>
+              </div>
+              <h3>发布与下载</h3>
+              <p>网页只读取由工作流生成的 JSON/CSV；任何分析改动都能从原始快照一键重建，再通过 GitHub Pages 公开发布。</p>
+              <a href="./data/analysis.json" download>下载网页数据包 <span>↓</span></a>
+            </article>
+          </div>
+
+          <div class="workflow-proof reveal">
+            <div class="proof-terminal" aria-label="执行命令与验证摘要">
+              <div class="terminal-bar">
+                <span></span><span></span><span></span>
+                <em>enso-warming-audit / invocation</em>
+              </div>
+              <pre><code><span class="prompt">$</span> python skills/enso-warming-audit/scripts/run_pipeline.py
+
+<span class="pass">[PASS]</span> 552 unique complete months in 1980-2025
+<span class="pass">[PASS]</span> lagged ONI coefficient: +0.0884 °C/°C
+<span class="pass">[PASS]</span> adjusted trend: +0.2101 °C/decade
+<span class="pass">[PASS]</span> R² 0.7789 → 0.8315
+<span class="pass">[PASS]</span> blocked CV RMSE 0.15972 → 0.14209 °C
+<span class="pass">[PASS]</span> temporal holdout RMSE 0.52727 → 0.51678 °C
+
+OVERALL: PASS (9/9 gates)
+tests: 7 passed</code></pre>
+            </div>
+            <div class="proof-notes">
+              <p class="proof-kicker">真实调用，而非静态展示</p>
+              <h3>从原始文件到网页，每一步都有指纹</h3>
+              <p>
+                <code>results/run_manifest.json</code> 记录输入与输出文件的 SHA-256；<code>results/validation.log</code>
+                记录门禁；<code>tests/test_pipeline.py</code> 验证季节映射、滞后方向、回归实现和端到端确定性。
+              </p>
+              <dl class="proof-stats">
+                <div><dt>原始数据</dt><dd>2 个官方快照</dd></div>
+                <div><dt>模型网格</dt><dd>552 × 13 lag</dd></div>
+                <div><dt>质量门</dt><dd>9 / 9 PASS</dd></div>
+                <div><dt>自动测试</dt><dd>7 / 7 PASS</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section shell" id="methods" aria-labelledby="methods-title">
+        <div class="section-heading reveal">
+          <div>
+            <p class="section-index">05 / 方法与来源</p>
+            <h2 id="methods-title">让每一个数字都能被追溯</h2>
+          </div>
+          <p class="section-intro">
+            方法灵感来自 Foster 与 Rahmstorf（2011）的 ENSO 调整思路；本项目的实现、数据快照、模型选择和验证代码均公开可复现。
+          </p>
+        </div>
+
+        <div class="method-grid">
+          <article class="formula-card reveal">
+            <span class="formula-label">基线模型</span>
+            <div class="formula" aria-label="T t 等于 alpha 加 beta 乘 x t 加季节项加 epsilon t">
+              <i>T</i><sub>t</sub> = α + βx<sub>t</sub> + season(M<sub>t</sub>) + ε<sub>t</sub>
+            </div>
+            <p>
+              <i>T</i> 是 GISTEMP 月异常，<i>x</i> 是中心化后的十进制时间，<i>M</i> 是月份虚拟变量。β
+              表示季节调整后的线性趋势。
+            </p>
+          </article>
+
+          <article class="formula-card formula-accent reveal">
+            <span class="formula-label">ENSO 调整模型</span>
+            <div class="formula" aria-label="T t 等于基线项加 gamma 乘滞后 ONI 加 epsilon t">
+              <i>T</i><sub>t</sub> = α + βx<sub>t</sub> + season(M<sub>t</sub>) + γONI<sub>t−lag</sub> + ε<sub>t</sub>
+            </div>
+            <p>
+              正值 lag 表示 ONI 领先温度；主模型的 lag = 3。展示的校正序列为
+              <i>T</i> − γ(ONI − mean(ONI))，使样本均值保持不变。
+            </p>
+          </article>
+
+          <article class="method-note reveal">
+            <span class="method-num">01</span>
+            <h3>数据窗口</h3>
+            <p>只使用 1980–2025 年的完整日历年。NASA GISTEMP 提供全球陆地—海洋月异常；NOAA ONI 的三月滑动值按中心月对齐。</p>
+          </article>
+          <article class="method-note reveal">
+            <span class="method-num">02</span>
+            <h3>不确定性</h3>
+            <p>月气候残差高度自相关。主区间采用 Bartlett 核 Newey–West HAC，带宽 12 个月，并以 6、18 个月及不同滞后做敏感性检查。</p>
+          </article>
+          <article class="method-note reveal">
+            <span class="method-num">03</span>
+            <h3>选择与检验</h3>
+            <p>主滞后由全样本 0–12 月 Pearson 相关最大值决定；报告完整扫描，并用 10 个连续时间块交叉验证和 2011–2025 时间外推检查。</p>
+          </article>
+          <article class="method-note reveal">
+            <span class="method-num">04</span>
+            <h3>不夸大结论</h3>
+            <p>这是观察性线性模型。ENSO 调整后的趋势仍可能包含其他自然与人为强迫，不能替代正式检测—归因研究。</p>
+          </article>
+        </div>
+
+        <div class="sources-panel reveal">
+          <div class="sources-heading">
+            <div>
+              <p class="section-index">References & data</p>
+              <h3>文献与公开数据</h3>
+            </div>
+            <span id="generated-stamp">生成时间读取中…</span>
+          </div>
+          <ol class="source-list" id="source-list"></ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div>
+          <strong>ENSO / WARMING AUDIT</strong>
+          <p>面向真实科研需求的 AI4S 可复现工作流项目。</p>
+        </div>
+        <div class="footer-links">
+          <a href="#top">返回顶部</a>
+          <a href="./data/enso_monthly.csv" download>处理数据 CSV</a>
+          <a id="footer-repo-link" href="#workflow">GitHub 仓库</a>
+        </div>
+        <p class="footer-note">数据来源：NASA GISS · NOAA CPC。分析窗口 1980–2025。代码与文档采用 MIT License。</p>
+      </div>
+    </footer>
+
+    <noscript>
+      <div class="noscript">交互图表需要 JavaScript。核心结果：校正后升温趋势 +0.210 °C/十年（95% HAC CI 0.187–0.233），ENSO 系数 +0.088 °C/°C。</div>
+    </noscript>
+    <script src="./app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+interface:
+  display_name: "ENSO Warming Audit"
+  short_description: "Audit ENSO-adjusted global warming evidence"
+  default_prompt: "Use $enso-warming-audit to run the reproducible ENSO-adjusted global warming audit and validate all outputs."

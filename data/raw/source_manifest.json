@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "updated_at_utc": "2026-12-16T15:58:10+00:00",
+  "sources": [
+    {
+      "filename": "gistemp.csv",
+      "url": "https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv",
+      "publisher": "NASA Goddard Institute for Space Studies",
+      "dataset": "GISTEMP v4 Land-Ocean Temperature Index (monthly global means)",
+      "retrieved_at_utc": "2026-12-16T15:58:07+00:00",
+      "bytes": 12890,
+      "sha256": "013cf13e48b738c7a15e702c780d85bcc35bb16903e3ad98e88c74850d739b6a"
+    },
+    {
+      "filename": "oni.txt",
+      "url": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
+      "publisher": "NOAA Climate Prediction Center",
+      "dataset": "Oceanic Nino Index (ERSSTv5-based 3-month anomalies)",
+      "retrieved_at_utc": "2026-12-16T15:58:10+00:00",
+      "bytes": 23075,
+      "sha256": "437ecb9a1775e8954a4cb88abbf52d6f436077b0e3799c637228d364768c14e8"
+    }
+  ]
+}

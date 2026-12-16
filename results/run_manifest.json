@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-16T15:58:18+00:00",
+  "command": "python.exe skills\\enso-warming-audit\\scripts\\run_pipeline.py",
+  "runtime": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "platform": "Windows-11-10.0.22631-SP0"
+  },
+  "parameters": {
+    "start_year": 1980,
+    "end_year": 2025,
+    "max_lag": 12,
+    "hac_bandwidth": 12,
+    "selected_lag": 3
+  },
+  "inputs": [
+    {
+      "path": "data/raw/gistemp.csv",
+      "bytes": 12890,
+      "sha256": "013cf13e48b738c7a15e702c780d85bcc35bb16903e3ad98e88c74850d739b6a"
+    },
+    {
+      "path": "data/raw/oni.txt",
+      "bytes": 23075,
+      "sha256": "437ecb9a1775e8954a4cb88abbf52d6f436077b0e3799c637228d364768c14e8"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/summary.json",
+      "bytes": 2615,
+      "sha256": "0b00874510221052e49ecb2307ab20d1600957ade9c5f2d92e0c4d8def6b46c9"
+    },
+    {
+      "path": "results/annual.csv",
+      "bytes": 2190,
+      "sha256": "cd7450754601371b51909e6b9189c332a08afeba11c46848a8af20e9eaafd383"
+    },
+    {
+      "path": "results/lag_scan.csv",
+      "bytes": 209,
+      "sha256": "50a9d2c27f26a047484290deb8b8d7bb423cf6fb246c88fdea3becd4427509b4"
+    },
+    {
+      "path": "results/robustness.csv",
+      "bytes": 3575,
+      "sha256": "3b9038007aacd8f3c9cc40f67cb6d7a845a8a9f7719ce63161cf63606ee70857"
+    },
+    {
+      "path": "results/validation.log",
+      "bytes": 914,
+      "sha256": "1adb595198081ec044f7626bcee3190ea9310bda03f842348357ad5a85f03828"
+    },
+    {
+      "path": "data/processed/enso_monthly.csv",
+      "bytes": 55329,
+      "sha256": "8446f9c599c762799ab79bc1ecf26d61ff835ffa16d3c5b8c4b49288b9be6501"
+    },
+    {
+      "path": "docs/data/analysis.json",
+      "bytes": 210540,
+      "sha256": "1e0089579beef5e4b1e82120faf3c2aa84b22ee385d74b27b72fc2ded2419df4"
+    },
+    {
+      "path": "docs/data/enso_monthly.csv",
+      "bytes": 55329,
+      "sha256": "8446f9c599c762799ab79bc1ecf26d61ff835ffa16d3c5b8c4b49288b9be6501"
+    }
+  ],
+  "quality_gates": [
+    {
+      "name": "Complete monthly analysis grid",
+      "passed": true,
+      "detail": "552 unique complete months in 1980-2025"
+    },
+    {
+      "name": "Positive finite HAC covariance",
+      "passed": true,
+      "detail": "n=552, parameters=14, bandwidth=12"
+    },
+    {
+      "name": "Positive lagged ENSO association",
+      "passed": true,
+      "detail": "gamma=0.0884 °C/°C, 95% CI [0.0656, 0.1111]"
+    },
+    {
+      "name": "Positive adjusted warming trend",
+      "passed": true,
+      "detail": "slope=0.2101 °C/decade, 95% CI [0.1871, 0.2331]"
+    },
+    {
+      "name": "Explained variance gain at least 0.02",
+      "passed": true,
+      "detail": "R² 0.7789 → 0.8315; delta=0.0526"
+    },
+    {
+      "name": "Blocked cross-validation RMSE improves",
+      "passed": true,
+      "detail": "0.15972 → 0.14209 °C"
+    },
+    {
+      "name": "Temporal holdout RMSE improves",
+      "passed": true,
+      "detail": "0.52727 → 0.51678 °C"
+    },
+    {
+      "name": "Adjusted slope positive in every sensitivity model",
+      "passed": true,
+      "detail": "range 0.1346–0.2481 °C/decade"
+    },
+    {
+      "name": "Finite output values",
+      "passed": true,
+      "detail": "strict JSON serialization accepted every numeric field"
+    }
+  ]
+}
