@@ -114,3 +114,23 @@ python -m unittest discover -s tests -v
 ENSO 是逐月全球温度的重要自然变率来源：滞后 3 月 ONI 每增加 1 °C，模型估计温度异常高 0.088 °C，解释方差提高 5.3 个百分点。扣除该线性 ENSO 项后，1980–2025 年的残差趋势为 +0.210 °C/十年，95% 区间完全位于零以上，并且在所有时段、滞后和 HAC 带宽检查中保持为正。
 
 这一结果支持“ENSO 影响逐月波动，但不能解释长期升温”的观测结论；它不等同于完整的人为归因，也未显式控制火山、太阳活动、气溶胶或非线性 ENSO 遥相关。
+
+## 8. GitHub Pages 发布记录
+
+- **公开仓库**：https://github.com/gs0424/enso-warming-audit
+- **在线报告**：https://gs0424.github.io/enso-warming-audit/
+- **Pages 发布源**：GitHub Actions（`build_type: workflow`，强制 HTTPS）
+- **CI 工作流**：`Validate workflow and deploy GitHub Pages`
+- **已核对的 Actions 运行**：`49842543299`（第 2 次运行）
+  - `build`：success（Python 测试、SKILL 实际调用、静态站点打包）
+  - `deploy`：success（GitHub Pages 部署）
+
+部署后再次用无头 Edge 访问公开网址，实测：
+
+- 桌面端与移动端页面均返回 200，标题、主结果 `+0.210` 和 46 行年度表正常；
+- 主图、滞后扫描图和敏感性图正常渲染；
+- “GitHub 源码”按钮指向公开仓库；
+- 在线切换到 `2000–2025`、滞后 5 月后，斜率变为 `+0.249`、年度表变为 26 行；
+- 桌面与移动端横向溢出均为 0，浏览器控制台无错误。
+
+发布验证结果：`LIVE SITE TEST PASSED`。
